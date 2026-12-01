@@ -32,6 +32,17 @@ RECAPPAT = re.compile(
 # 把两种 Z 字形说成同一个量的错误表述。
 GLYPH_FALSE = re.compile(r"(排版不同|字形不统一|字形上并不统一|只是排版|"
                          r"两种.{0,6}(指同一个量|是同一个量)|同一个量.{0,6}字形)")
+# 解释编号、版面结构而不是解释知识：只做软提示，不自动改正文。
+META_NARRATION = re.compile(
+    r"(?:是|为)第[一二三四五六七八九十0-9]+(?:个)?(?:子目|小标题|部分|点|条)"
+    r"|课件(?:里|中)?写(?:的)?\s*[“\"']?\s*[（(]?[0-9ivxIVX]+[)）]?\s*[”\"']?"
+    r"|与(?:前面|上一)(?:的)?\s*[（(]?[0-9ivxIVX]+[)）]?\s*[^。；\n]{0,12}对应"
+    r"|本页(?:分为|分成|主要讲)"
+    r"|(?:下面|接下来)进入"
+    r"|前一小时|上一小时"
+)
+# 给普通字母加数字下标逐个注音，如「读作 Z 一」。
+PRONOUNCE = re.compile(r"读作\s*[A-Za-z\u0370-\u03ff]")
 
 
 def strip_comments(text):
@@ -138,6 +149,12 @@ def check(text, expected_pages=None, recite=True, glyph=True):
         if glyph:
             for m in GLYPH_FALSE.finditer(body):
                 add("soft", pno, "字形表述", "把正体/花体 Z 说成排版差异：「%s」" % m.group(0)[:30])
+        # 解释编号/版面而不是解释知识
+        for m in META_NARRATION.finditer(body):
+            add("soft", pno, "编号报幕", "在解释编号或版面，不是讲知识：「%s」" % m.group(0)[:40])
+        # 给普通符号逐个注音
+        for m in PRONOUNCE.finditer(body):
+            add("soft", pno, "符号注音", "给普通符号注音，改成解释含义即可：「%s」" % m.group(0)[:20])
 
     hard = [x for x in issues if x["level"] == "hard"]
     by_page = {}
@@ -252,4 +269,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-
