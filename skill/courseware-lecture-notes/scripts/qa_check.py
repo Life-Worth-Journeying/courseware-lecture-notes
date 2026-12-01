@@ -41,6 +41,10 @@ META_NARRATION = re.compile(
     r"|(?:下面|接下来)进入"
     r"|前一小时|上一小时"
 )
+# 像在报幕/翻译课件，而不是讲知识：本页介绍了… / 这一页讲的是…
+TRANSLATION_TONE = re.compile(
+    r"(?:本页|这一页|该页|这页)(?:主要)?(?:介绍|讲述|说明|讲了|讲的是|内容是)"
+)
 # 给普通字母加数字下标逐个注音，如「读作 Z 一」。
 PRONOUNCE = re.compile(r"(?:读作|念作|读成|发音为?)\s*[A-Za-z\u0370-\u03ff]")
 # 数学对象/函数/比值的量词误用：这只比、一只全通函数、两只全通因子。
@@ -49,7 +53,7 @@ BAD_MEASURE = re.compile(
     r"|(?:一|两|二|三|四|五|六|七|八|九|十|\d+)只(?:全通|传递|网络)?"
     r"(?:函数|因子|比值|条件|结论)"
 )
-# 括号里夹英文原文/缩写：两个以上连续拉丁字母才报，避免误伤「S 参数」。
+# 括号里夹英文原文/缩写：不处理含公式的括号。
 EN_GLOSS = re.compile(r"（(?![^）]*\$)[^）]*[A-Za-z]{2,}[^）]*）")
 
 
@@ -160,6 +164,9 @@ def check(text, expected_pages=None, recite=True, glyph=True):
         # 解释编号/版面而不是解释知识
         for m in META_NARRATION.finditer(body):
             add("soft", pno, "编号报幕", "在解释编号或版面，不是讲知识：「%s」" % m.group(0)[:40])
+        # 像在复述/翻译课件，而不是讲知识
+        for m in TRANSLATION_TONE.finditer(body):
+            add("soft", pno, "复述课件", "像在报幕或翻译课件，直接讲知识：「%s」" % m.group(0)[:30])
         # 给普通符号逐个注音
         for m in PRONOUNCE.finditer(body):
             add("soft", pno, "符号注音", "给字母注音，改成解释含义即可：「%s」" % m.group(0)[:20])
@@ -292,4 +299,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-
