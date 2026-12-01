@@ -1,11 +1,11 @@
 ---
 name: courseware-lecture-notes
-version: "1.0.0"
+version: "1.1.0"
 display_name: 课件讲解与复习笔记
 display_name_en: Courseware Lecture Notes
-description_zh: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，符号给中文名和读法，图表接回本页结论，并做整篇定名与程序化质检。
-description_en: Turn PPT/PDF slide decks into page-by-page Chinese lecture notes or exam-ready study notes, with layout-aware explanations, zero deletion of formulas and symbols, readable notation, figure-to-text links, whole-deck naming, and scripted QA.
-description: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，符号给中文名和读法，图表接回本页结论，并做整篇定名与程序化质检。适用于“逐页讲解 / 写讲义 / 把课件讲透 / 生成复习笔记”。
+description_zh: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，符号给中文名与含义（不逐个注音），图表接回本页结论，并做整篇定名与程序化质检。
+description_en: Turn PPT/PDF slide decks into page-by-page Chinese lecture notes or exam-ready study notes, with layout-aware explanations, zero deletion of formulas and symbols, meaning-first notation (no needless pronunciation glosses), figure-to-text links, whole-deck naming, and scripted QA.
+description: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，符号给中文名与含义（不逐个注音），图表接回本页结论，并做整篇定名与程序化质检。适用于“逐页讲解 / 写讲义 / 把课件讲透 / 生成复习笔记”。
 ---
 
 # 课件讲解与复习笔记
@@ -32,7 +32,7 @@ python scripts/build_template.py --images 页面目录 --out 课件_讲解模板
 
    可选 `--depth brief|standard|deep|max`（默认 `deep`，每页 900 字起）、`--glossary-file 术语表.txt`。已有模板时跳过此步。
 3. **只读对应规范。** `detail` 读 `references/lecture-spec.md`；`note` 读 `references/notes-spec.md`。不要同时读两份，也不要把规范原文抄进成品。
-4. **逐页写作。** 把每个 `**【逐页讲解】**` / `**【本页笔记】**` 换成正文，`## Pn` 和材料中的页序原样保留。先看截图再写；每页按版面顺序推进。连续推导/例题只在块首页定位一次。
+4. **逐页写作。** 把每个 `**【逐页讲解】**` / `**【本页笔记】**` 换成正文，`## Pn` 和材料中的页序原样保留。先看截图再写；每页按版面顺序推进。连续推导/例题只在块首页定位一次；编号只做行首标记，不解释“这是第几个子目”。
 5. **程序化质检。** 写完后运行：
 
 ```bash
@@ -50,6 +50,9 @@ python scripts/qa_check.py --fix 成品.md
 - **公式、字母、上下标、矢量记号、系数、单位、适用条件、页码、`==高亮==`、`###` 小标题、编号列举的逐条分行，一个都不能少。** 只调整叙述顺序和呈现方式。
 - **不编造课件里没有的数值、条件、例子、结论或出处。** 看不清就回去看原图，或写“需对照原图确认”；不要把猜测伪装成课件原文。
 - 小标题只认课件版面上独立成行的编号行、加粗/大号短行、中文短语；译成中文，用 `### 中文小标题` 单独成行。没有小标题的页不要硬加。
+- **编号只做行首标记，正文不解释编号本身。** 不写“(2) 是第二个子目”“课件写 (2)，与前面的 (1) 对应”“本页分为几块”“下面进入……”这类报幕；只有编号之间的关系影响理解时才提。指小节写“上一小节”“本节”，不要写“前一小时”。
+- **符号的括号只解释“它是什么”，不教“它怎么念”。** 普通字母加数字下标（\(Z_1\)、\(R_2\)、\(C_3\)）一律不注音，不写“读作 Z 一、Z 二”；写“\(Z_1(s)\)（端口 1 阻抗）”就够了。只有花体/正体易混或生僻字形才用半句点明。
+- **字数不是每页必须凑到的下限。** 内容少的页讲清即可，宁可短；不许用结构复述、编号报幕或重复解释凑字数，也绝不能为压字数跳步、删公式或把推导压成结论。
 - 公式用 LaTeX；独立公式前后要有中文引子和解读；矩阵/行列式用 `bmatrix` / `vmatrix`，矩阵内不写中文；不要用 `aligned` 的 `&` 对齐符。
 - 引用其它页写“第9页”，不要写“P9”；本页写“这一页”。
 - 全篇只在末尾写一次 `# 章末回顾`；不要在每页重复整章总结。
@@ -60,7 +63,7 @@ python scripts/qa_check.py --fix 成品.md
 - `references/notes-spec.md` — 复习笔记的完整规范（更短，只留要抄的内容）。
 - `references/handoff-prompts.md` — 可复制给其他模型的全套提示词；把模板交给外部模型时使用，执行本 Skill 时不需要照读。
 - `scripts/build_template.py` — 从 PDF/页面图片生成模板；需要 PyMuPDF。
-- `scripts/qa_check.py` — 零 token 的程序化质检：公式闭合、环境配对、页码连续、小标题空行、编号揉段、页首复述、正/花体 Z 表述。
+- `scripts/qa_check.py` — 零 token 的程序化质检：公式闭合、环境配对、页码连续、小标题空行、编号揉段、页首复述、正/花体 Z 表述、编号报幕与逐个注音。
 - `scripts/headings.py` — 从文字层识别小标题线索；只是线索，最终以截图为准。
 
 ## 成品结构
