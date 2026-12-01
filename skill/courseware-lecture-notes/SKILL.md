@@ -3,9 +3,9 @@ name: courseware-lecture-notes
 version: "1.2.0"
 display_name: 课件讲解与复习笔记
 display_name_en: Courseware Lecture Notes
-description_zh: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，括号只解释符号含义（不注音、不括英文），图表接回本页结论，并做整篇定名与程序化质检。
+description_zh: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，括号只解释“是什么”（不注音、不括英文），图表接回本页结论，并做整篇定名与程序化质检。
 description_en: Turn PPT/PDF slide decks into page-by-page Chinese lecture notes or exam-ready study notes, with layout-aware explanations, zero deletion of formulas and symbols, meaning-only parentheses (no pronunciation glosses, no English glosses), figure-to-text links, whole-deck naming, and scripted QA.
-description: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，括号只解释符号含义（不注音、不括英文），图表接回本页结论，并做整篇定名与程序化质检。适用于“逐页讲解 / 写讲义 / 把课件讲透 / 生成复习笔记”。
+description: 把 PPT/PDF 课件写成逐页中文讲解稿或可直接抄的复习笔记：按版面顺序分层讲解，公式、字母、上下标与数值零删减，括号只解释“是什么”（不注音、不括英文），图表接回本页结论，并做整篇定名与程序化质检。适用于“逐页讲解 / 写讲义 / 把课件讲透 / 生成复习笔记”。
 ---
 
 # 课件讲解与复习笔记
