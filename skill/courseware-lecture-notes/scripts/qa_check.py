@@ -3,7 +3,7 @@
 质量闸门：课件讲解稿的确定性校验 + 安全自动修复。
 
 检查范围：
-  · 格式与跨页一致性：公式定界符与 LaTeX 环境配对、网页/Word 对齐符、
+  · 格式与跨页一致性：公式定界符与 LaTeX 环境配对、公式对齐符、
     小标题前后空行、编号列举是否被揉段、是否复述上页、页码是否连续。
   · 纯程序、零 token；只做能确定的安全修复，软检查只进报告。
 
@@ -23,19 +23,19 @@ END_ENV = re.compile(r"\\end\{([A-Za-z*]+)\}")
 MATRIX_ENVS = {"matrix", "pmatrix", "bmatrix", "vmatrix", "Vmatrix",
                "array", "cases", "aligned", "split", "gathered"}
 
-# 用户明确不要的「复述上页」开头——只在页首命中才算，正文顺带提及不查。
+# 「复述上页」开头——只在页首命中才算，正文顺带提及不查。
 RECAPPAT = re.compile(
     r"^(?:[^\n。；]{0,30})?"
     r"(本页接着上一页|承接上页|承接上一页|接上一页|延续上一页|"
     r"在上一页(结论|基础)上|基于上一页|本页是上一页|上一页讲到)"
 )
-# 把两种 Z 字形说成同一个量的错误表述（用户专门纠正过）。
+# 把两种 Z 字形说成同一个量的错误表述。
 GLYPH_FALSE = re.compile(r"(排版不同|字形不统一|字形上并不统一|只是排版|"
                          r"两种.{0,6}(指同一个量|是同一个量)|同一个量.{0,6}字形)")
 
 
 def strip_comments(text):
-    """HTML 注释（VERIFY-REPORT）里可能有字面 $$，先剥掉再查公式。"""
+    """HTML 注释里可能有字面 $$，先剥掉再查公式。"""
     return re.sub(r"<!--[\s\S]*?-->", "", text)
 
 
@@ -108,10 +108,10 @@ def check(text, expected_pages=None, recite=True, glyph=True):
             stripped = re.sub(r"\\(?:text|textrm|mathrm|mbox|textbf|textit)\s*\{[^{}]*\}",
                               "", block)
             if CJK.search(stripped):
-                add("hard", pno, "公式含中文", "公式块内出现汉字（Word 数学字体无中文字形）")
+                add("hard", pno, "公式含中文", "公式块内出现汉字")
             has_matrix = any("\\begin{%s}" % e in block for e in MATRIX_ENVS)
             if "&" in block and not has_matrix:
-                add("hard", pno, "公式对齐符", "公式块用了 & 但不在矩阵环境内，Word 会显示成字面量")
+                add("hard", pno, "公式对齐符", "公式块用了 & 但不在矩阵环境内，部分渲染器会显示成字面量")
         # ### 前后空行
         lines = body.split("\n")
         for i, l in enumerate(lines):
@@ -252,3 +252,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
