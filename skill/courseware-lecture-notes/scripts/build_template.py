@@ -129,7 +129,7 @@ def load_spec(kind: str, min_chars: int, glossary: str) -> str:
              "不要自己另起一套；同义写法也往这里靠：\n\n%s\n\n" % glossary.strip())
     if kind == "note":
         return spec.rstrip() + "\n\n" + block
-    marker = "**交稿前自检"
+    marker = "**写完后的自检"
     if marker in spec:
         return spec.replace(marker, block + marker, 1)
     return spec.rstrip() + "\n\n" + block
