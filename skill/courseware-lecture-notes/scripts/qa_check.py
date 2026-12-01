@@ -42,7 +42,15 @@ META_NARRATION = re.compile(
     r"|前一小时|上一小时"
 )
 # 给普通字母加数字下标逐个注音，如「读作 Z 一」。
-PRONOUNCE = re.compile(r"读作\s*[A-Za-z\u0370-\u03ff]")
+PRONOUNCE = re.compile(r"(?:读作|念作|读成|发音为?)\s*[A-Za-z\u0370-\u03ff]")
+# 数学对象/函数/比值的量词误用：这只比、一只全通函数、两只全通因子。
+BAD_MEASURE = re.compile(
+    r"这只(?:比|函数|因子|条件|结论|式|关系)"
+    r"|(?:一|两|二|三|四|五|六|七|八|九|十|\d+)只(?:全通|传递|网络)?"
+    r"(?:函数|因子|比值|条件|结论)"
+)
+# 括号里夹英文原文/缩写：不处理含公式的括号。
+EN_GLOSS = re.compile(r"（(?![^）]*\$)[^）]*[A-Za-z][^）]*）")
 
 
 def strip_comments(text):
@@ -154,7 +162,22 @@ def check(text, expected_pages=None, recite=True, glyph=True):
             add("soft", pno, "编号报幕", "在解释编号或版面，不是讲知识：「%s」" % m.group(0)[:40])
         # 给普通符号逐个注音
         for m in PRONOUNCE.finditer(body):
-            add("soft", pno, "符号注音", "给普通符号注音，改成解释含义即可：「%s」" % m.group(0)[:20])
+            add("soft", pno, "符号注音", "给字母注音，改成解释含义即可：「%s」" % m.group(0)[:20])
+        # 量词误用：这只比 / 一只函数 / 两只因子
+        for m in BAD_MEASURE.finditer(body):
+            add("soft", pno, "量词", "数学对象不用「只」作量词：「%s」" % m.group(0)[:24])
+        # 括号里夹英文原文/缩写
+        for m in EN_GLOSS.finditer(body):
+            add("soft", pno, "括号英文", "括号里不要放英文原文/缩写：「%s」" % m.group(0)[:30])
+        # 一段堆多个括号
+        for para in re.split(r"\n\s*\n", body):
+            para = re.sub(r"\$\$[\s\S]*?\$\$", "", para)
+            para = re.sub(r"\$[^$]*\$", "", para)
+            para = "\n".join(l for l in para.split("\n")
+                             if not l.lstrip().startswith(("|", "#")))
+            n = len(re.findall(r"（[^）]{1,40}）", para))
+            if n >= 2:
+                add("soft", pno, "括号过密", "同一段出现 %d 个括号，按规范一段最多一个" % n)
 
     hard = [x for x in issues if x["level"] == "hard"]
     by_page = {}
@@ -269,3 +292,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
